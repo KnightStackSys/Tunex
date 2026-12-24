@@ -631,11 +631,13 @@ Start conservatively. For stable Elo testing, avoiding CPU oversubscription is m
 
 ## <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/circle-stop.svg" alt="" width="20" height="20"> Stopping a run (Ctrl+C)
 
-Press **Ctrl+C** once in the terminal to interrupt a match, SPRT, or SPSA run. Tunex cancels games that have not started, signals active workers to stop, and closes their IronPhoenix subprocesses and redirected streams.
+For **SPRT**, press **Ctrl+C** once to finish the current batch and save its checkpoint. Games queued in that batch can still start. Wait for the pause message, then repeat the command to resume. A second **Ctrl+C** cancels the batch and leaves the previous checkpoint intact.
+
+For **match** and **SPSA**, one **Ctrl+C** requests cancellation. Tunex manages engine shutdown directly so a terminal interrupt cannot end a game before the runner handles it.
 
 - **SPSA:** Each completed iteration is saved to `spsa.state_file`. Interruptions midway through an iteration do not commit a partial parameter update; rerun with the same configuration to resume from the last completed iteration.
-- **Match/SPRT:** Finished game records in the JSONL results file remain on disk. Starting a new match or SPRT command does not resume the previous aggregate statistics.
-- **Exit code:** Ctrl+C exits with code `130` rather than showing a Python traceback.
+- **Match:** Finished game records in the JSONL results file remain on disk. Starting a new match does not resume the previous aggregate statistics.
+- **Exit code:** A graceful SPRT pause returns `0`. An immediate keyboard interruption returns `130`.
 
 If IronPhoenix ignores `stop` / `quit`, Tunex force-terminates the subprocess rather than waiting indefinitely.
 

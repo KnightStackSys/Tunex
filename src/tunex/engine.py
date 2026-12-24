@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import queue
 import re
 import subprocess
+import sys
 import threading
 import time
 from typing import Any
@@ -74,6 +75,10 @@ class UciEngine:
                 encoding="utf-8",
                 errors="replace",
                 bufsize=1,
+                # Tunex owns Ctrl+C. Keep engines alive until the current
+                # SPRT batch finishes or the runner explicitly cancels them.
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0,
+                start_new_session=sys.platform != "win32",
             )
         except OSError as exc:
             raise EngineError(f"unable to start {self.name}: {exc}") from exc
